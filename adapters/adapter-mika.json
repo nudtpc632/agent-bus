@@ -1,0 +1,37 @@
+{
+  "schema_version": "0.1",
+  "id": "mika",
+  "name": "Mika",
+  "kind": "gui",
+  "version": "0.1",
+  "capabilities": [
+    {
+      "id": "screen_read",
+      "intent": "从当前屏幕或会议纪要截图读取文字",
+      "risk": "read",
+      "input": "截图或屏幕区域",
+      "output": "结构化文本（待办条目候选）"
+    }
+  ],
+  "memory": {
+    "namespace": "mika:/session",
+    "access": "bridge-only",
+    "bridge": {
+      "read": "read_screen_transcript(session_id)",
+      "source_link": "mika://screen/{session_id}",
+      "revocable": true
+    }
+  },
+  "invoke": {
+    "transport": "adb",
+    "endpoint": "wireless-debug://device/screen-read"
+  },
+  "permissions": {
+    "scopes": ["screen.capture"],
+    "sandbox": "process"
+  },
+  "protocol": {
+    "model_bridge": ["local"],
+    "runs_on": "device"
+  }
+}

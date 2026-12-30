@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/agent-hub/adapter.schema.json",
+  "title": "端侧 Agent 受控调度中枢 · Adapter 声明",
+  "description": "不改动 Agent 源码，仅声明能力、私有记忆命名空间与调用方式；中枢据此做路由、受控桥接与授权。",
+  "type": "object",
+  "required": ["schema_version", "id", "name", "kind", "capabilities", "memory", "invoke"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "description": "稳定标识，如 dsh-go"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "显示名"
+    },
+    "kind": {
+      "enum": ["gui", "coding", "personal", "utility"]
+    },
+    "version": {
+      "type": "string",
+      "description": "所适配 Agent 的版本"
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "intent", "risk", "input", "output"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "intent": { "type": "string", "description": "能承接的意图描述，供 Router 分派" },
+          "risk": { "enum": ["read", "write", "external", "payment"] },
+          "input": { "type": "string" },
+          "output": { "type": "string" }
+        }
+      }
+    },
+    "memory": {
+      "type": "object",
+      "required": ["namespace", "access", "bridge"],
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "description": "私有记忆命名空间，如 dsh-go:/preferences"
+        },
+        "access": {
+          "const": "bridge-only",
+          "description": "受控、按需、带来源、可撤销；中枢不拥有、不拷贝"
+        },
+        "bridge": {
+          "type": "object",
+          "required": ["read", "source_link", "revocable"],
+          "additionalProperties": false,
+          "properties": {
+            "read": { "type": "string", "description": "按需取数方式" },
+            "write": { "type": "string", "description": "可选回写方式" },
+            "source_link": { "type": "string", "description": "来源链接模板，如 dsh-go://pref/{key}" },
+            "revocable": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "invoke": {
+      "type": "object",
+      "required": ["transport", "endpoint"],
+      "additionalProperties": false,
+      "properties": {
+        "transport": { "enum": ["stdio", "http", "mcp", "adb", "intent"] },
+        "endpoint": { "type": "string" },
+        "auth": { "type": "string", "description": "可选鉴权方式" }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scopes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sandbox": { "enum": ["none", "process", "container"] }
+      }
+    },
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model_bridge": {
+          "type": "array",
+          "items": { "enum": ["openai", "anthropic", "gemini", "local"] },
+          "description": "对齐多模型协议桥"
+        },
+        "runs_on": { "enum": ["device", "cloud", "hybrid"] }
+      }
+    }
+  }
+}

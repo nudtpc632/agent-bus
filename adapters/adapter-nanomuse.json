@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1",
+  "id": "nanomuse",
+  "name": "nanoMuse",
+  "kind": "personal",
+  "version": "0.1",
+  "capabilities": [
+    {
+      "id": "memory_write",
+      "intent": "把整理好的待办写入跨设备个人记忆",
+      "risk": "write",
+      "input": "待办条目列表与来源链接",
+      "output": "写入结果与条目 ID"
+    }
+  ],
+  "memory": {
+    "namespace": "nanomuse:/todos",
+    "access": "bridge-only",
+    "bridge": {
+      "read": "read_todo(id)",
+      "write": "append_todo(item, source_link)",
+      "source_link": "nanomuse://todo/{id}",
+      "revocable": true
+    }
+  },
+  "invoke": {
+    "transport": "http",
+    "endpoint": "127.0.0.1:8766",
+    "auth": "local-loopback"
+  },
+  "permissions": {
+    "scopes": ["memory.write", "approval.required"],
+    "sandbox": "process"
+  },
+  "protocol": {
+    "model_bridge": ["openai", "anthropic", "gemini", "local"],
+    "runs_on": "device"
+  }
+}

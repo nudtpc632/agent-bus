@@ -1,0 +1,45 @@
+{
+  "schema_version": "0.1",
+  "id": "dsh-go",
+  "name": "dsh-Go",
+  "kind": "coding",
+  "version": "0.1",
+  "capabilities": [
+    {
+      "id": "read_preference",
+      "intent": "按用户既往偏好执行代码或整理任务",
+      "risk": "read",
+      "input": "偏好键名，如 preference:todo_style",
+      "output": "偏好值与来源链接"
+    },
+    {
+      "id": "edit_comments",
+      "intent": "改写代码注释",
+      "risk": "write",
+      "input": "文件与注释规范",
+      "output": "改动结果"
+    }
+  ],
+  "memory": {
+    "namespace": "dsh-go:/preferences",
+    "access": "bridge-only",
+    "bridge": {
+      "read": "read_pref(key)",
+      "source_link": "dsh-go://pref/{key}",
+      "revocable": true
+    }
+  },
+  "invoke": {
+    "transport": "http",
+    "endpoint": "127.0.0.1:8765",
+    "auth": "local-loopback"
+  },
+  "permissions": {
+    "scopes": ["memory.read"],
+    "sandbox": "process"
+  },
+  "protocol": {
+    "model_bridge": ["openai", "anthropic", "gemini", "local"],
+    "runs_on": "device"
+  }
+}
