@@ -128,16 +128,22 @@
 
 ```bash
 pip install -e ".[dev]"
-pytest -q              # 30 个测试，含 4 条验收标准
+pytest -q                  # 44 个测试，含 4 条验收标准
 python -m agent_bus.demo   # 跑通验收 demo，逐次确认写操作
 ```
 
-目录：`agent_bus/`（`schema` / `policy` / `bridge` / `router` / `bus` / `demo`）、`adapters/`（三份声明）、`tests/`（TDD 测试，其中 `test_demo_acceptance.py` 逐条断言 4 条验收标准）。
+目录：`agent_bus/`（`schema` / `policy` / `bridge` / `router` / `bus` / `config` / `demo`）、`adapters/`（三份声明）、`tests/`（TDD 测试，其中 `test_demo_acceptance.py` 逐条断言 4 条验收标准）。
 
-## 待打磨的决策点
+**真机联调**：声明文件里的 `invoke.endpoint` 是契约假设，联调时用环境变量覆盖即可，不改声明、不破 Schema：
 
-- [x] 仓库名与 `id` 命名风格 → 已定 `agent-bus` + `adapter-*` 前缀
-- [x] 首个接入的 3 个 Adapter → 已定 dsh-Go / Mika / nanoMuse
-- [ ] `intent` 用自由文本还是受控标签表
-- [ ] 授权闸门默认策略是否按场景可配置
-- [ ] 时间线撤销的粒度（单步 / 单条记忆 / 整次任务）
+```bash
+export AGENT_BUS_ENDPOINTS='{"dsh-go": "http://127.0.0.1:9001", "nanomuse": "http://127.0.0.1:9003"}'
+```
+
+## 决策定稿
+
+- [x] 仓库名与 `id` 命名风格 → `agent-bus` + `adapter-*` 前缀
+- [x] 首个接入的 3 个 Adapter → dsh-Go / Mika / nanoMuse
+- [x] `intent` 表达 → **受控标签表**（`get_preference` / `read_notes` / `write_todos`），关键词别名通过 `keywords` 参数可插拔，不依赖模型自由发挥
+- [x] 授权策略 → **默认表 + 按场景可配置**：`ApprovalGate(confirm, policy_overrides={"external": 2})`，默认 `read=0 / write=1 / external=1 / payment=2`
+- [x] 撤销粒度 → **按回执（单条写入）**：一次写入一个 `Receipt`，可独立撤销，不牵连其他写入

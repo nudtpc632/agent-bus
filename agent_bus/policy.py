@@ -25,12 +25,24 @@ class Decision:
 
 
 class ApprovalGate:
-    def __init__(self, confirm):
-        """confirm(descriptor) -> bool，由宿主（UI/终端）提供确认交互。"""
+    def __init__(self, confirm, policy_overrides: dict[str, int] | None = None):
+        """confirm(descriptor) -> bool，由宿主（UI/终端）提供确认交互。
+
+        policy_overrides 可按场景覆盖默认确认次数，例如 {"external": 2}。
+        """
         self.confirm = confirm
+        self.policy = dict(CONFIRMATIONS)
+        for risk, count in (policy_overrides or {}).items():
+            if risk not in CONFIRMATIONS:
+                raise PolicyError(f"unknown risk in overrides: {risk}")
+            if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+                raise PolicyError(f"invalid confirmations for {risk}: {count}")
+            self.policy[risk] = count
 
     def authorize(self, risk: str, descriptor: dict) -> Decision:
-        needed = required_confirmations(risk)
+        needed = self.policy.get(risk)
+        if needed is None:
+            raise PolicyError(f"unknown risk: {risk}")
         for _ in range(needed):
             if not self.confirm(dict(descriptor)):
                 return Decision(risk, needed, False, reason="user_rejected")

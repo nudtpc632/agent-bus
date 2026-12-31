@@ -29,11 +29,12 @@ class Step:
     intent: str
 
 
-def parse_intents(utterance: str) -> list[str]:
+def parse_intents(utterance: str, keywords: dict | None = None) -> list[str]:
+    table = keywords or INTENT_KEYWORDS
     found = [
         intent
         for intent in INTENT_ORDER
-        if any(kw in utterance for kw in INTENT_KEYWORDS[intent])
+        if any(kw in utterance for kw in table[intent])
     ]
     return found
 
@@ -47,8 +48,8 @@ def _find_capability(intent: str, adapters: dict) -> tuple[str, dict] | None:
     return None
 
 
-def plan(utterance: str, adapters: dict) -> list[Step]:
-    intents = parse_intents(utterance)
+def plan(utterance: str, adapters: dict, keywords: dict | None = None) -> list[Step]:
+    intents = parse_intents(utterance, keywords=keywords)
     if not intents:
         raise NoRouteError(f"no intent recognized in: {utterance!r}")
     steps = []
